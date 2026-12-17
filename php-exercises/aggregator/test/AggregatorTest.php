@@ -68,4 +68,23 @@ final class AggregatorTest extends TestCase
 
         $this->assertSame(29, Aggregator::aggregate($root));
     }
+
+    public function testAnExplicitIncludeReentersUnderAnExcludedParent(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'items'   => [
+                (object) [
+                    'include' => false,
+                    'value'   => 10,
+                    'items'   => [
+                        (object) ['value' => 3],
+                        (object) ['include' => true, 'value' => 4],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->assertSame(4, Aggregator::aggregate($root));
+    }
 }
