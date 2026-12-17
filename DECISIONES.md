@@ -16,7 +16,7 @@
 - Un archivo, una razón para cambiar. Por encima de unas 80 líneas, extraer.
 - Se extrae una función cuando otra parte del mismo ejercicio la puede usar, o cuando mezclarla obliga a testear dos cosas a la vez.
 - No se comparte código de producción entre «construir» y «revisar». La revisión evalúa la entrega ajena; reescribirla para unificarla cambia el ejercicio.
-- La superficie pública es la que fija el enunciado. En JS la parte 1 no se parte: todo el código va en `src/taskManager.js`.
+- La superficie pública es la que fija el enunciado. En JS el require sigue siendo `src/taskManager.js`; por dentro, una carpeta por responsabilidad.
 - YAGNI: no se adelanta el alcance de la parte 2 dentro de la parte 1.
 
 ## Qué se considera un 10

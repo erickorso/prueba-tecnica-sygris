@@ -23,7 +23,7 @@ Cola vacía: `{ status: "completed", tasks: [] }`. Sin `name`, el informe usa `t
 
 ## Forma
 
-Dos `class` en `src/taskManager.js`. El `prototype` era el código de partida. El pool no usa `Promise.all` ni `Promise.allSettled` de toda la cola: eso arrancaría todas las tareas. Cada `run()` se lanza solo cuando hay hueco.
+`src/taskManager.js` solo reexporta. `Task` y `TaskManager` viven en `src/task/`. `buildReport` queda en `src/report/` porque no es una clase. `start`, `launch` y `settle` siguen dentro de `runAll`. El pool no usa `Promise.all` ni `Promise.allSettled` de toda la cola: eso arrancaría todas las tareas. Cada `run()` se lanza solo cuando hay hueco.
 
 ## Pregunta que cambiaría la solución
 

@@ -18,9 +18,12 @@ Restricciones del enunciado, no negociables:
 
 ## Dónde vive el código
 
-La parte 1 se escribe solo en `src/taskManager.js`. El enunciado pide el código ahí y el spec ya hace `require("../src/taskManager.js")`. No se extrae `task.js` ni otro módulo.
+El enunciado fija el require en `src/taskManager.js`. Ese archivo solo reexporta y lanza el demo si se ejecuta con `node`.
 
-Dentro de ese archivo van dos `class`, `Task` y `TaskManager`. El `prototype` era el estilo del código de partida, no un requisito. El demo, si se queda, solo corre con `require.main === module`: hoy se lanza al importar y los tests dispararían tareas de verdad.
+- `src/task/Task.js` y `src/task/TaskManager.js`: las dos clases del dominio. `start`, `launch` y `settle` se quedan dentro de `runAll`.
+- `src/report/buildReport.js`: la forma del informe. No es una clase.
+
+En Windows no cabe una carpeta `taskManager` al lado de `taskManager.js`.
 
 No se importa nada de `review/` ni al revés. El reloj falso de la parte 2 no se reutiliza. Si la parte 1 necesita uno, vive en `spec/support/`, que es test, no producción.
 
