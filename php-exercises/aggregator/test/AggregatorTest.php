@@ -157,4 +157,40 @@ final class AggregatorTest extends TestCase
 
         $this->assertSame(4, Aggregator::aggregate($root));
     }
+
+    public function testMaxKeepsTheGreatestParticipatingValue(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'mode'    => 'max',
+            'value'   => -1,
+            'items'   => [
+                (object) ['value' => 3],
+                (object) ['value' => 0],
+                (object) ['mode' => 'sum', 'value' => 8],
+                (object) ['include' => false, 'value' => 20],
+            ],
+        ];
+
+        $this->assertSame(8, Aggregator::aggregate($root));
+
+        $negative = (object) [
+            'include' => true,
+            'mode'    => 'max',
+            'value'   => -5,
+            'items'   => [(object) ['value' => -1]],
+        ];
+
+        $this->assertSame(-1, Aggregator::aggregate($negative));
+
+        $empty = (object) [
+            'include' => true,
+            'mode'    => 'max',
+            'items'   => [
+                (object) ['include' => false, 'value' => 5],
+            ],
+        ];
+
+        $this->assertSame(0, Aggregator::aggregate($empty));
+    }
 }

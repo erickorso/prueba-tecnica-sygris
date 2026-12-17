@@ -17,7 +17,10 @@ class Aggregator
         self::$cycles = [];
         $mode = property_exists($node, 'mode') && is_string($node->mode) ? $node->mode : 'sum';
 
-        return self::reduce($node, false, new SplObjectStorage(), $mode);
+        $values = [];
+        self::collect($node, false, new SplObjectStorage(), $values);
+
+        return self::finish($values, $mode);
     }
 
     /** @return list<stdClass> */
@@ -26,35 +29,34 @@ class Aggregator
         return self::$cycles;
     }
 
-    private static function reduce(stdClass $node, bool $inherited, SplObjectStorage $branch, string $mode): int
+    /** @param list<mixed> $values */
+    private static function collect(stdClass $node, bool $inherited, SplObjectStorage $branch, array &$values): void
     {
         if ($branch->contains($node)) {
             self::$cycles[] = $node;
 
-            return 0;
+            return;
         }
 
         $branch->attach($node);
 
-        $total = 0;
         $active = self::participates($node, $inherited);
+
+        if ($active && isset($node->value)) {
+            $values[] = $node->value;
+        }
+
         $items = $node->items ?? [];
 
         foreach ($items as $child) {
             if ($child instanceof stdClass) {
-                $total += self::reduce($child, $active, $branch, $mode);
+                self::collect($child, $active, $branch, $values);
             } elseif ($active) {
-                $total = self::contribute($total, $child, $mode);
+                $values[] = $child;
             }
         }
 
-        if ($active && isset($node->value)) {
-            $total = self::contribute($total, $node->value, $mode);
-        }
-
         $branch->detach($node);
-
-        return $total;
     }
 
     private static function participates(stdClass $node, bool $inherited): bool
@@ -66,12 +68,59 @@ class Aggregator
         return $inherited;
     }
 
-    private static function contribute(int $total, mixed $value, string $mode): int
+    /** @param list<mixed> $values */
+    private static function finish(array $values, string $mode): int
     {
         if ($mode === 'count') {
-            return $value === null || $value === '' ? $total : $total + 1;
+            return self::countValues($values);
         }
 
-        return $total + $value;
+        if ($mode === 'max') {
+            return self::maximum($values);
+        }
+
+        return self::sumValues($values);
+    }
+
+    /** @param list<mixed> $values */
+    private static function sumValues(array $values): int
+    {
+        $total = 0;
+
+        foreach ($values as $value) {
+            $total += $value;
+        }
+
+        return $total;
+    }
+
+    /** @param list<mixed> $values */
+    private static function countValues(array $values): int
+    {
+        $count = 0;
+
+        foreach ($values as $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $count++;
+        }
+
+        return $count;
+    }
+
+    /** @param list<mixed> $values */
+    private static function maximum(array $values): int
+    {
+        $best = null;
+
+        foreach ($values as $value) {
+            if ($best === null || $value > $best) {
+                $best = $value;
+            }
+        }
+
+        return $best ?? 0;
     }
 }
