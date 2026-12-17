@@ -1,6 +1,6 @@
 # Plan — agregador (PHP)
 
-En curso. La herencia de `include` ya está fijada. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+En curso. El registro de ciclos está decidido y aún no está en el código. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 ## Qué hay que entregar
 
@@ -23,7 +23,7 @@ Cada una cierra con su test y un commit. Los dos tests que ya vienen siguen en v
 
 1. **El 29.** Hecha. `include` explícito manda. Si falta, se hereda. El caso del enunciado da 29.
 2. **Herencia suelta.** Hecha. Un hijo sin `include` bajo un padre con `include: false` no entra. Un hijo con `include: true` bajo ese mismo padre sí entra.
-3. **Decisión del ciclo.** `aggregate` devuelve `int`. Hay que acordar dónde queda el registro antes de codificarlo.
+3. **Decisión del ciclo.** Hecha. `aggregate` sigue devolviendo el valor. `Aggregator::cycles()` devuelve los nodos del último recorrido, también si la rama no participa.
 4. **No colgar.** Un nodo que apunta a un ancestro termina. El test no entra en un bucle.
 5. **Registro.** Ese ciclo queda anotado aunque la rama tenga `include: false`.
 6. **`count`.** Cuenta valores presentes. `null` y ausencia no cuentan.
