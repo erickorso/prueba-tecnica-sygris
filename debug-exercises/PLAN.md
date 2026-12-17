@@ -1,6 +1,6 @@
 # Plan — debug
 
-Pendiente de desglose. Se abre al llegar a este ejercicio. Criterios comunes: [DECISIONES.md](../DECISIONES.md).
+En curso. La causa está en [RESPUESTAS.md](RESPUESTAS.md). Criterios comunes: [DECISIONES.md](../DECISIONES.md).
 
 ## Qué hay que entregar
 
@@ -14,3 +14,10 @@ La causa del fallo, por escrito. No hay que implementar la solución. Si la raí
 - Separar hecho leído en el código de hipótesis.
 - Cerrar con la causa, el síntoma que produciría y qué comprobaríamos para falsarla.
 - El recorrido concreto se escribe aquí antes de dar la respuesta por cerrada.
+
+## Tareas
+
+El enunciado no pide código. Se corrige porque el corte deja fuera un eje.
+
+1. **Los dos ejes.** Hecha. En modo `default`, las dos prioridades juntan perímetros, periodos y el cruce. Ya no devuelven el primero que tiene dato. Last/avg sigue su rama.
+2. **El `sum()` del cruce.** Los dos reductores dejan de llamar a `sum()` de Python.

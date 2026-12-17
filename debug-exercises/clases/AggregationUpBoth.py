@@ -183,8 +183,9 @@ class AggregationUpBoth(AggregationStrategy):
         year: Union[int, str],
         indicator_id: Union[int, str]
     ) -> Union[int, float, str, bool, None]:
-        # Has data in childs, first try to aggregate periods up into the current perimeter
         periods_strategy = self.__build_aggregation_up_periods_strategy()
+        perimeters_strategy = self.__build_aggregation_up_perimeters_strategy()
+        has_periods_avg_or_last_subtype = self.indicators.get_agg_periods_type(indicator_id) is not None
         value_up_by_periods_tree = periods_strategy.aggregate(
             period_id=period_id,
             perimeter_id=perimeter_id,
@@ -192,14 +193,10 @@ class AggregationUpBoth(AggregationStrategy):
             indicator_id=indicator_id,
         )
 
-        if pd.notna(value_up_by_periods_tree):
-            return value_up_by_periods_tree
-
-        # AVG / Last Period -> Try to aggregate up by periods for each child perimeter.
-        has_periods_avg_or_last_subtype = self.indicators.get_agg_periods_type(indicator_id) is not None
-        perimeters_strategy = self.__build_aggregation_up_perimeters_strategy()
-
         if has_periods_avg_or_last_subtype:
+            if pd.notna(value_up_by_periods_tree):
+                return value_up_by_periods_tree
+
             try:
                 value = self.__aggregate_periods_for_each_perimeter(
                     periods_strategy=periods_strategy,
@@ -212,8 +209,6 @@ class AggregationUpBoth(AggregationStrategy):
 
                 if pd.notna(value):
                     return value
-
-                # If none, try to aggregate by perimeters in the next sentences
             except MaxAggregationRecursivityReached as exception:
                 raise MaxAggregationRecursivityReached(
                     str(exception)
@@ -221,23 +216,31 @@ class AggregationUpBoth(AggregationStrategy):
                     f"Perimeter: {perimeter_id}, Year: {year}."
                 )
 
-        # Aggregate values at the same period but different child perimeters
+            value_up_by_perimeters_tree = perimeters_strategy.aggregate(
+                period_id=period_id,
+                perimeter_id=perimeter_id,
+                year=year,
+                indicator_id=indicator_id,
+            )
+
+            if pd.notna(value_up_by_perimeters_tree):
+                return value_up_by_perimeters_tree
+
+            return None
+
+        partials = []
+        if pd.notna(value_up_by_periods_tree):
+            partials.append(value_up_by_periods_tree)
+
         value_up_by_perimeters_tree = perimeters_strategy.aggregate(
             period_id=period_id,
             perimeter_id=perimeter_id,
             year=year,
             indicator_id=indicator_id,
         )
-
         if pd.notna(value_up_by_perimeters_tree):
-            return value_up_by_perimeters_tree
+            partials.append(value_up_by_perimeters_tree)
 
-        if has_periods_avg_or_last_subtype:
-            return None # If reached this point it can not be aggregated for last / avg
-
-        # Default
-        # There is no child perimeter / period coincidence
-        # Try to aggregate up by perimeters summing each child period aggregation.
         try:
             value = self.__sum_perimeter_aggregations_for_each_child_period(
                 perimeters_strategy=perimeters_strategy,
@@ -246,17 +249,16 @@ class AggregationUpBoth(AggregationStrategy):
                 year=year,
                 indicator_id=indicator_id,
             )
-
-            if pd.isna(value):
-                return None
-
-            return value
+            if pd.notna(value):
+                partials.append(value)
         except MaxAggregationRecursivityReached as exception:
             raise MaxAggregationRecursivityReached(
                 str(exception)
                 + f" Trying to aggregate the indicator {indicator_id} at Period: {period_id}, "
                 f"Perimeter: {perimeter_id}, Year: {year}."
             )
+
+        return self.__combine_partials(partials)
 
     @verbose
     def __aggregate_up_both_non_calculated_indicator_priority_perimeters(
@@ -266,8 +268,9 @@ class AggregationUpBoth(AggregationStrategy):
         year: Union[int, str],
         indicator_id: Union[int, str]
     ) -> Union[int, float, str, bool, None]:
-        # Has data in childs, first try to aggregate perimeters up into the current period
         perimeters_strategy = self.__build_aggregation_up_perimeters_strategy()
+        periods_strategy = self.__build_aggregation_up_periods_strategy()
+        has_periods_avg_or_last_subtype = self.indicators.get_agg_periods_type(indicator_id) is not None
         value_up_by_perimeters_tree = perimeters_strategy.aggregate(
             period_id=period_id,
             perimeter_id=perimeter_id,
@@ -275,15 +278,10 @@ class AggregationUpBoth(AggregationStrategy):
             indicator_id=indicator_id,
         )
 
-        if pd.notna(value_up_by_perimeters_tree):
-            return value_up_by_perimeters_tree
-
-
-        # AVG / Last Period -> Try to aggregate up by periods for each child perimeter.
-        has_periods_avg_or_last_subtype = self.indicators.get_agg_periods_type(indicator_id) is not None
-        periods_strategy = self.__build_aggregation_up_periods_strategy()
-
         if has_periods_avg_or_last_subtype:
+            if pd.notna(value_up_by_perimeters_tree):
+                return value_up_by_perimeters_tree
+
             try:
                 value = self.__aggregate_periods_for_each_perimeter(
                     periods_strategy=periods_strategy,
@@ -296,8 +294,6 @@ class AggregationUpBoth(AggregationStrategy):
 
                 if pd.notna(value):
                     return value
-
-                # If none, try to aggregate by perimeters in the next sentences
             except MaxAggregationRecursivityReached as exception:
                 raise MaxAggregationRecursivityReached(
                     str(exception)
@@ -305,23 +301,31 @@ class AggregationUpBoth(AggregationStrategy):
                     f"Perimeter: {perimeter_id}, Year: {year}."
                 )
 
-        # Aggregate values at the same perimeter but different child periods
+            value_up_by_periods_tree = periods_strategy.aggregate(
+                period_id=period_id,
+                perimeter_id=perimeter_id,
+                year=year,
+                indicator_id=indicator_id,
+            )
+
+            if pd.notna(value_up_by_periods_tree):
+                return value_up_by_periods_tree
+
+            return None
+
+        partials = []
+        if pd.notna(value_up_by_perimeters_tree):
+            partials.append(value_up_by_perimeters_tree)
+
         value_up_by_periods_tree = periods_strategy.aggregate(
             period_id=period_id,
             perimeter_id=perimeter_id,
             year=year,
             indicator_id=indicator_id,
         )
-
         if pd.notna(value_up_by_periods_tree):
-            return value_up_by_periods_tree
+            partials.append(value_up_by_periods_tree)
 
-        if has_periods_avg_or_last_subtype:
-            return None # If reached this point it can not be aggregated for last / avg
-
-        # Default
-        # There is no child perimeter / period coincidence
-        # Try to aggregate up by perimeters summing each child period aggregation.
         try:
             value = self.__sum_perimeter_aggregations_for_each_child_period(
                 perimeters_strategy=perimeters_strategy,
@@ -330,17 +334,43 @@ class AggregationUpBoth(AggregationStrategy):
                 year=year,
                 indicator_id=indicator_id,
             )
-
-            if pd.isna(value):
-                return None
-
-            return value
+            if pd.notna(value):
+                partials.append(value)
         except MaxAggregationRecursivityReached as exception:
             raise MaxAggregationRecursivityReached(
                 str(exception)
                 + f" Trying to aggregate the indicator {indicator_id} at Period: {period_id}, "
                 f"Perimeter: {perimeter_id}, Year: {year}."
             )
+
+        return self.__combine_partials(partials)
+
+    def __combine_partials(self, partials):
+        numbers = []
+        texts = []
+
+        for value in partials:
+            if value is None or pd.isna(value):
+                continue
+
+            if isinstance(value, str):
+                if value != '':
+                    texts.append(value)
+                continue
+
+            try:
+                numbers.append(float(value))
+            except (TypeError, ValueError):
+                texts.append(str(value))
+
+        if numbers and not texts:
+            total = sum(numbers)
+            return int(total) if total.is_integer() else total
+
+        if texts and not numbers:
+            return " ".join(texts)
+
+        return None
 
     @custom_verbose(["perimeters_strategy"])
     def __sum_perimeter_aggregations_for_each_child_period(
