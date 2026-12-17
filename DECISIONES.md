@@ -7,7 +7,7 @@
 - [JS — gestor de tareas](js-exercises/task-manager/PLAN.md). Cerrado.
 - [PHP — agregador](php-exercises/aggregator/PLAN.md). Cerrado.
 - [SQL](sql-exercises/PLAN.md). Cerrado.
-- [Debug](debug-exercises/PLAN.md).
+- [Debug](debug-exercises/PLAN.md). En curso.
 - Preguntas generales: no tienen carpeta. El plan se escribe al abrir `Preguntas Generales.md`.
 
 ## Criterios de diseño
