@@ -426,7 +426,7 @@ class AggregationUpBoth(AggregationStrategy):
             if not pd.isna(child_period_agg_value):
                 results.append(child_period_agg_value)
 
-        return sum(results) if results else None
+        return self.__combine_partials(results)
 
     @custom_verbose(["periods_strategy"])
     def __aggregate_periods_for_each_perimeter(
@@ -490,7 +490,7 @@ class AggregationUpBoth(AggregationStrategy):
             if not pd.isna(child_perimeter_agg_value):
                 results.append(child_perimeter_agg_value)
 
-        return sum(results) if results else None
+        return self.__combine_partials(results)
 
     def __build_aggregation_up_periods_strategy(self) -> AggregationUpPeriods:
         strategy = self._get_strategy_by_type('up-periods')

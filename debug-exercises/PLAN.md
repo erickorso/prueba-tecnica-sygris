@@ -20,4 +20,4 @@ La causa del fallo, por escrito. No hay que implementar la solución. Si la raí
 El enunciado no pide código. Se corrige porque el corte deja fuera un eje.
 
 1. **Los dos ejes.** Hecha. En modo `default`, las dos prioridades juntan perímetros, periodos y el cruce. Ya no devuelven el primero que tiene dato. Last/avg sigue su rama.
-2. **El `sum()` del cruce.** Los dos reductores dejan de llamar a `sum()` de Python.
+2. **El `sum()` del cruce.** Hecha. Los dos reductores juntan con `__combine_partials`: números se suman, textos se concatenan.
