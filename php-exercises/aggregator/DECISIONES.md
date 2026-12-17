@@ -4,17 +4,20 @@
 
 Si el dato no cumple el tipo, PHP lanza un `TypeError` y la llamada se corta. No hay objeto de recomendaciones ni un resultado parcial con avisos.
 
-`declare(strict_types=1)` y el tipo de `aggregate(stdClass $node): int|string` cubren la puerta. En `sum` y en `max`, un operando que no se puede operar lanza. `concat` no pasa por esa suma: convierte cada valor a texto.
+`declare(strict_types=1)` y el tipo de `aggregate(stdClass $node): int|float|string` cubren la puerta. En `sum` y en `max`, un operando que no es un número lanza. `concat` no pasa por esa suma: convierte cada valor a texto.
 
 | Entrada | Qué pasa |
 |---|---|
 | `aggregate("x")` o `null` | `TypeError`: el argumento tiene que ser `stdClass`. |
-| Sin `items` | Sigue. Los trata como lista vacía. Un nodo con `value: 5` devuelve 5. |
-| `value: "abc"` o un hijo que es un array | `TypeError` al sumar: `int + string` o `int + array`. |
-| `include: 1` | No lanza. Solo `true` incluye, así que ese nodo queda fuera y el resultado es 0. |
-| `items` como texto | No lanza. `foreach` emite un warning y la suma devuelve 0. |
+| Sin `items`, o `items: null` | Sigue. Lista vacía. Un nodo con `value: 5` devuelve 5. |
+| `include` que no es bool (`1`, `"true"`) | `TypeError`. Solo `true` incluye y solo `false` excluye. |
+| `items` que no es una lista (texto, objeto) | `TypeError`. |
+| Un hijo que es un array u otro objeto | `TypeError`. Un hijo es un nodo o un valor. |
+| `null` en `items` | Ausencia. No entra y no lanza. |
+| `value` no numérico en `sum` o `max` | `TypeError`. Un entero o un decimal sí entran: `1.5 + 1` es `2.5`. |
+| `mode` distinto de `sum`, `count`, `max` o `concat` | `TypeError`. Si no hay `mode`, es `sum`. |
 
-Los dos últimos no rompen la llamada. Quedan así en esta tarea: el enunciado no pide validar la forma del árbol más allá del tipo de la raíz.
+No hay resultado a medias ni un aviso que la llamada ignore. Cada caso de esta tabla tiene un test.
 
 ## Ciclos
 

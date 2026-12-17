@@ -7,6 +7,7 @@ namespace App\Test;
 use App\Aggregator;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use TypeError;
 
 /**
  * Tests that ship with the module.
@@ -220,5 +221,81 @@ final class AggregatorTest extends TestCase
         ];
 
         $this->assertSame('', Aggregator::aggregate($empty));
+    }
+
+    public function testAggregateRejectsANonNode(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate('x');
+    }
+
+    public function testAggregateRejectsNull(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate(null);
+    }
+
+    public function testANodeWithoutItemsSumsItsValue(): void
+    {
+        $node = (object) [
+            'include' => true,
+            'value'   => 5,
+        ];
+
+        $this->assertSame(5, Aggregator::aggregate($node));
+    }
+
+    public function testIncludeMustBeBool(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate((object) ['include' => 1, 'value' => 5]);
+    }
+
+    public function testItemsMustBeAList(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate((object) ['include' => true, 'items' => 'no']);
+    }
+
+    public function testAnArrayChildIsRejected(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate((object) [
+            'include' => true,
+            'items'   => [[1]],
+        ]);
+    }
+
+    public function testSumRejectsATextValue(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate((object) ['include' => true, 'value' => 'abc']);
+    }
+
+    public function testModeMustBeOneOfTheFour(): void
+    {
+        $this->expectException(TypeError::class);
+
+        Aggregator::aggregate((object) ['include' => true, 'mode' => 'average', 'value' => 1]);
+    }
+
+    public function testSumKeepsADecimalPrice(): void
+    {
+        $node = (object) [
+            'include' => true,
+            'items'   => [
+                (object) ['value' => 1.5],
+                (object) ['value' => 1],
+                null,
+            ],
+        ];
+
+        $this->assertSame(2.5, Aggregator::aggregate($node));
     }
 }

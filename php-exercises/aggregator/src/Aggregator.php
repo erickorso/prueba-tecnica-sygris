@@ -12,15 +12,14 @@ class Aggregator
     /** @var list<stdClass> */
     private static array $cycles = [];
 
-    public static function aggregate(stdClass $node): int|string
+    public static function aggregate(stdClass $node): int|float|string
     {
         self::$cycles = [];
-        $mode = property_exists($node, 'mode') && is_string($node->mode) ? $node->mode : 'sum';
 
         $values = [];
         self::collect($node, false, new SplObjectStorage(), $values);
 
-        return self::finish($values, $mode);
+        return self::finish($values, self::modeOf($node));
     }
 
     /** @return list<stdClass> */
@@ -46,12 +45,12 @@ class Aggregator
             $values[] = $node->value;
         }
 
-        $items = $node->items ?? [];
-
-        foreach ($items as $child) {
+        foreach (self::itemsOf($node) as $child) {
             if ($child instanceof stdClass) {
                 self::collect($child, $active, $branch, $values);
-            } elseif ($active) {
+            } elseif (is_array($child) || is_object($child)) {
+                throw new \TypeError('items must contain nodes or values');
+            } elseif ($active && $child !== null) {
                 $values[] = $child;
             }
         }
@@ -61,15 +60,46 @@ class Aggregator
 
     private static function participates(stdClass $node, bool $inherited): bool
     {
-        if (property_exists($node, 'include')) {
-            return $node->include === true;
+        if (!property_exists($node, 'include')) {
+            return $inherited;
         }
 
-        return $inherited;
+        if (!is_bool($node->include)) {
+            throw new \TypeError('include must be a bool');
+        }
+
+        return $node->include;
+    }
+
+    /** @return list<mixed> */
+    private static function itemsOf(stdClass $node): array
+    {
+        if (!property_exists($node, 'items') || $node->items === null) {
+            return [];
+        }
+
+        if (!is_array($node->items)) {
+            throw new \TypeError('items must be a list');
+        }
+
+        return $node->items;
+    }
+
+    private static function modeOf(stdClass $node): string
+    {
+        if (!property_exists($node, 'mode')) {
+            return 'sum';
+        }
+
+        if ($node->mode === 'sum' || $node->mode === 'count' || $node->mode === 'max' || $node->mode === 'concat') {
+            return $node->mode;
+        }
+
+        throw new \TypeError('mode must be sum, count, max or concat');
     }
 
     /** @param list<mixed> $values */
-    private static function finish(array $values, string $mode): int|string
+    private static function finish(array $values, string $mode): int|float|string
     {
         if ($mode === 'count') {
             return self::countValues($values);
@@ -87,12 +117,12 @@ class Aggregator
     }
 
     /** @param list<mixed> $values */
-    private static function sumValues(array $values): int
+    private static function sumValues(array $values): int|float
     {
         $total = 0;
 
         foreach ($values as $value) {
-            $total += $value;
+            $total += self::number($value);
         }
 
         return $total;
@@ -115,17 +145,28 @@ class Aggregator
     }
 
     /** @param list<mixed> $values */
-    private static function maximum(array $values): int
+    private static function maximum(array $values): int|float
     {
         $best = null;
 
         foreach ($values as $value) {
-            if ($best === null || $value > $best) {
-                $best = $value;
+            $number = self::number($value);
+
+            if ($best === null || $number > $best) {
+                $best = $number;
             }
         }
 
         return $best ?? 0;
+    }
+
+    private static function number(mixed $value): int|float
+    {
+        if (is_int($value) || is_float($value)) {
+            return $value;
+        }
+
+        throw new \TypeError('value must be a number');
     }
 
     /** @param list<mixed> $values */
