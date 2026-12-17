@@ -1,6 +1,6 @@
 # Plan — agregador (PHP)
 
-Parte 1 cerrada. Cada entrada inválida lanza `TypeError` y tiene test. Qué cambió y por qué: [CAMBIOS.md](CAMBIOS.md). La revisión de `review/` no está abierta. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+Parte 1 y revisión cerradas. Qué cambió y por qué: [CAMBIOS.md](CAMBIOS.md). Informe: [INFORME-REVISION.md](INFORME-REVISION.md). Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 ## Qué hay que entregar
 

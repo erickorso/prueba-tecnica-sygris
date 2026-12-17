@@ -1,6 +1,6 @@
 # Cambios — agregador, parte 1
 
-El punto de partida solo sabía sumar, y lo hacía mal: un nodo con `include: false` bajo un padre incluido seguía sumando. No había modos, ni ciclos, ni un contrato de errores. `review/` no se tocó.
+El punto de partida solo sabía sumar, y lo hacía mal: un nodo con `include: false` bajo un padre incluido seguía sumando. No había modos, ni ciclos, ni un contrato de errores. La revisión de `review/` está al final.
 
 ## Include
 
@@ -47,3 +47,11 @@ Lo inválido lanza `TypeError` y la llamada se corta. No hay resultado a medias.
 | `mode` desconocido | `TypeError`. |
 
 Por qué: un `include: 1` o un `items` de texto devolvían 0, o un warning, y parecían una suma válida. Cada fila de la tabla tiene un test.
+
+## Revisión
+
+`review/` prometía un modo por subárbol y no lo aplicaba: resolvía el `mode` de cada nodo y plegaba todo con el de la raíz. Un `max` de 7 y 1 bajo una suma de 10 daba 18.
+
+Ahora ese hijo se reduce primero y aporta un solo valor. El caso da 17. Si el hijo no declara modo, hereda y sus valores suben como antes.
+
+También: `count` usaba `empty()` y se comía el `0`. Y un ciclo solo se anotaba si la rama heredaba `include: true`. Las dos quedan alineadas con el enunciado. El detalle está en [INFORME-REVISION.md](INFORME-REVISION.md).

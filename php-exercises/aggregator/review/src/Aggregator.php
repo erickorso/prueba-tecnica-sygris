@@ -46,18 +46,9 @@ class Aggregator
     {
         self::$cyclesDetected = 0;
 
-        $values = [];
         $visited = new \SplObjectStorage();
-
         $rootMode = self::resolveMode($node, self::DEFAULT_MODE);
-
-        self::collect(
-            $node,
-            true,
-            $rootMode,
-            $values,
-            $visited,
-        );
+        $values = self::valuesUnder($node, true, self::DEFAULT_MODE, $visited);
 
         return self::consolidate($values, $rootMode);
     }
@@ -74,25 +65,29 @@ class Aggregator
      * @param array<int, mixed> $values   Value accumulator (by reference).
      * @param \SplObjectStorage $visited   Nodes in the current branch (cycle detection).
      */
-    private static function collect(
+    /**
+     * Values that belong to the current mode. A child that declares its own
+     * mode is reduced first and contributes that single result.
+     *
+     * @return array<int, mixed>
+     */
+    private static function valuesUnder(
         stdClass $node,
         bool $inheritedInclude,
         string $inheritedMode,
-        array &$values,
         \SplObjectStorage $visited,
-    ): void {
+    ): array {
         if ($visited->contains($node)) {
-            if ($inheritedInclude) {
-                self::$cyclesDetected++;
-            }
+            self::$cyclesDetected++;
 
-            return;
+            return [];
         }
 
         $visited->attach($node);
 
         $active = self::resolveInclude($node, $inheritedInclude);
-        $mode   = self::resolveMode($node, $inheritedMode);
+        $mode = self::resolveMode($node, $inheritedMode);
+        $values = [];
 
         if ($active && property_exists($node, 'value')) {
             $values[] = $node->value;
@@ -102,13 +97,21 @@ class Aggregator
 
         foreach ($items as $child) {
             if ($child instanceof stdClass) {
-                self::collect(
-                    $child,
-                    $active,
-                    $mode,
-                    $values,
-                    $visited,
-                );
+                $childMode = self::resolveMode($child, $mode);
+
+                if (self::hasOwnMode($child)) {
+                    $nested = self::valuesUnder($child, $active, $mode, $visited);
+
+                    if ($nested !== []) {
+                        $values[] = self::consolidate($nested, $childMode);
+                    }
+
+                    continue;
+                }
+
+                foreach (self::valuesUnder($child, $active, $mode, $visited) as $value) {
+                    $values[] = $value;
+                }
 
                 continue;
             }
@@ -119,6 +122,13 @@ class Aggregator
         }
 
         $visited->detach($node);
+
+        return $values;
+    }
+
+    private static function hasOwnMode(stdClass $node): bool
+    {
+        return property_exists($node, 'mode') && in_array($node->mode, self::VALID_MODES, true);
     }
 
     /** Resolves `include`, inheriting from the parent when the node does not declare it. */
@@ -184,7 +194,7 @@ class Aggregator
         $count = 0;
 
         foreach ($values as $value) {
-            if (empty($value)) {
+            if ($value === null || $value === '') {
                 continue;
             }
 
