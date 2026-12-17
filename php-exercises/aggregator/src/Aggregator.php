@@ -12,7 +12,7 @@ class Aggregator
     /** @var list<stdClass> */
     private static array $cycles = [];
 
-    public static function aggregate(stdClass $node): int
+    public static function aggregate(stdClass $node): int|string
     {
         self::$cycles = [];
         $mode = property_exists($node, 'mode') && is_string($node->mode) ? $node->mode : 'sum';
@@ -69,7 +69,7 @@ class Aggregator
     }
 
     /** @param list<mixed> $values */
-    private static function finish(array $values, string $mode): int
+    private static function finish(array $values, string $mode): int|string
     {
         if ($mode === 'count') {
             return self::countValues($values);
@@ -77,6 +77,10 @@ class Aggregator
 
         if ($mode === 'max') {
             return self::maximum($values);
+        }
+
+        if ($mode === 'concat') {
+            return self::concatenate($values);
         }
 
         return self::sumValues($values);
@@ -122,5 +126,25 @@ class Aggregator
         }
 
         return $best ?? 0;
+    }
+
+    /** @param list<mixed> $values */
+    private static function concatenate(array $values): string
+    {
+        $seen = [];
+        $result = '';
+
+        foreach ($values as $value) {
+            $piece = (string) $value;
+
+            if (isset($seen[$piece])) {
+                continue;
+            }
+
+            $seen[$piece] = true;
+            $result .= $piece;
+        }
+
+        return $result;
     }
 }

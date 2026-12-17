@@ -193,4 +193,32 @@ final class AggregatorTest extends TestCase
 
         $this->assertSame(0, Aggregator::aggregate($empty));
     }
+
+    public function testConcatKeepsTheFirstAppearance(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'mode'    => 'concat',
+            'value'   => 'z',
+            'items'   => [
+                (object) ['value' => 'a'],
+                (object) ['value' => 'b'],
+                (object) ['value' => 'a'],
+                (object) ['value' => 1],
+                (object) ['value' => '1'],
+                (object) ['mode' => 'sum', 'value' => 'b'],
+                (object) ['include' => false, 'value' => 'c'],
+            ],
+        ];
+
+        $this->assertSame('zab1', Aggregator::aggregate($root));
+
+        $empty = (object) [
+            'include' => true,
+            'mode'    => 'concat',
+            'items'   => [],
+        ];
+
+        $this->assertSame('', Aggregator::aggregate($empty));
+    }
 }

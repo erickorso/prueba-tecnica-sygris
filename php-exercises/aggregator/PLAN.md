@@ -1,6 +1,6 @@
 # Plan — agregador (PHP)
 
-En curso. `max` se queda con el mayor valor que participa. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+En curso. `concat` no repite y conserva la primera aparición. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 ## Qué hay que entregar
 
@@ -28,7 +28,7 @@ Cada una cierra con su test y un commit. Los dos tests que ya vienen siguen en v
 5. **Registro.** Hecha. Ese ciclo queda anotado aunque la rama tenga `include: false`.
 6. **`count`.** Hecha. Cuenta valores presentes. `null`, ausencia y `''` no cuentan. El `0` sí. El modo es el de la raíz.
 7. **`max`.** Hecha. Se queda con el mayor de lo que participa. Sin valores, el resultado es 0.
-8. **`concat`.** Sin repetir. El orden es el de la primera aparición.
+8. **`concat`.** Hecha. Sin repetir. El orden es el de la primera aparición. `1` y `'1'` son el mismo trozo. Sin valores, el resultado es `''`.
 9. **`DECISIONES.md`.** El contrato de errores ya está. Aquí quedan el resto de asunciones, incluido el registro de ciclos.
 
 La parte 2 se abre al cerrar estas nueve: un problema de `review/`, un test, un commit.
