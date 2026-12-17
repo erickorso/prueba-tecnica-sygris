@@ -4,7 +4,7 @@
 
 ## Planes
 
-- [JS — gestor de tareas](js-exercises/task-manager/PLAN.md). En curso.
+- [JS — gestor de tareas](js-exercises/task-manager/PLAN.md). Cerrado.
 - [PHP — agregador](php-exercises/aggregator/PLAN.md).
 - [SQL](sql-exercises/PLAN.md).
 - [Debug](debug-exercises/PLAN.md).

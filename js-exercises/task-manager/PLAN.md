@@ -1,6 +1,6 @@
 # Plan — gestor de tareas (JS)
 
-Parte 1 implementada. Parte 2 revisada en [INFORME-REVISION.md](INFORME-REVISION.md): no se aprueba. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+Parte 1 implementada. Parte 2 revisada y corregida en [INFORME-REVISION.md](INFORME-REVISION.md). Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 Al cerrar la parte 1, las asunciones pasan a `DECISIONES.md` en esta carpeta. La parte 2 cierra en `INFORME-REVISION.md` más un test por problema en `review/spec/`.
 
@@ -79,7 +79,7 @@ Si no las respondemos por fuera, el código sigue las asunciones de arriba.
 
 No se reescribe `review/src` para dejarlo «más SOLID». Se lee, se ejecuta su suite y se buscan fallos que esa suite no cubre. Cada problema entra en `INFORME-REVISION.md` con gravedad (`bloqueante`, `importante`, `menor`), impacto en producción y la decisión que tomaríamos. Sin un test nuevo en `review/spec/`, no se reporta.
 
-Ejes a comprobar, todavía sin veredicto:
+Ejes comprobados. El veredicto está en [INFORME-REVISION.md](INFORME-REVISION.md):
 
 - ¿Todo el archivo cumple la prohibición de `async/await`, incluido el helper del demo?
 - ¿`Task.run` encadena la promesa de `work()` o la trata como valor resuelto? Un rechazo asíncrono y un throw síncrono no tienen por qué comportarse igual.

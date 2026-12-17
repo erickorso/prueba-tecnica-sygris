@@ -54,6 +54,8 @@ Si se retomara, sin cambiar el `require` de los tests:
 - `formatReport` fuera del gestor. Es el texto del demo, no la cola.
 - `finish`, `maybeFinish`, `onBudgetExpired`, `launchNext`, `startTask` y `settle` pueden ser métodos de `TaskManager`. El estado (`running`, `nextIndex`, `done`) es de una pasada: no hace falta una clase pool.
 
+Lo que falta para el 10, en la parte 1: JSDoc corto en `Task` (`constructor` y `run`) y en `TaskManager.add`. `runAll` ya lo tiene. No hay TypeScript, así que el contrato no puede quedar solo en el README.
+
 ## Lo que la suite original no anclaba
 
 `respects concurrency` filtraba con `return false` y guardaba los estados en `null`. Seguiría en verde sin el tope. Ahora `started()` mira si `run()` ya se invocó: con `concurrency: 2` arrancan dos, la tercera entra al resolver la primera y la cuarta al resolver la segunda. Si se quita el `while`, el test falla.
