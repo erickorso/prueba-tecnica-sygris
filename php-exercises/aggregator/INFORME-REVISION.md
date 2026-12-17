@@ -21,3 +21,7 @@ Test: `testCountKeepsZero`.
 El ciclo solo sumaba si la rama heredaba `include: true`. El enunciado pide constancia aunque esa rama no participe.
 
 Test: `testACycleOnAnExcludedBranchIsRecorded`.
+
+## Recomendación que no apliqué
+
+Un `mode` que no es `sum`, `count`, `max` ni `concat` hereda el del padre. La entrega lo deja escrito así. El enunciado no pide que lance. En la parte 1 sí lanza, porque ahí el contrato es nuestro. Aquí cambiarlo sería otra política, no un fallo. Si se retomara, un modo inválido lanzaría `TypeError` en vez de seguir con el del padre.

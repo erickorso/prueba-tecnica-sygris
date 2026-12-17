@@ -54,4 +54,4 @@ Por qué: un `include: 1` o un `items` de texto devolvían 0, o un warning, y pa
 
 Ahora ese hijo se reduce primero y aporta un solo valor. El caso da 17. Si el hijo no declara modo, hereda y sus valores suben como antes.
 
-También: `count` usaba `empty()` y se comía el `0`. Y un ciclo solo se anotaba si la rama heredaba `include: true`. Las dos quedan alineadas con el enunciado. El detalle está en [INFORME-REVISION.md](INFORME-REVISION.md).
+También: `count` usaba `empty()` y se comía el `0`. Y un ciclo solo se anotaba si la rama heredaba `include: true`. Las dos quedan alineadas con el enunciado. Un `mode` inválido sigue heredando el del padre: es una recomendación, no un fallo. El detalle está en [INFORME-REVISION.md](INFORME-REVISION.md).
