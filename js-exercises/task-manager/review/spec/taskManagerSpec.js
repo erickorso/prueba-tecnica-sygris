@@ -87,6 +87,9 @@ function controllable(name) {
     task.reject = function (e) {
         rejectFn(e);
     };
+    task.started = function () {
+        return resolveFn !== undefined;
+    };
 
     return task;
 }
@@ -171,30 +174,37 @@ describe("TaskManager.runAll", function () {
         const tasks = [controllable("A"), controllable("B"), controllable("C"), controllable("D")];
         tasks.forEach(function (t) { manager.add(t); });
 
-        function running() {
-            return manager.queue.filter(function (t, i) {
-                return false;
+        function startedCount() {
+            return tasks.filter(function (t) {
+                return t.started();
             }).length;
         }
 
         const reportPromise = manager.runAll();
 
+        expect(startedCount()).toBe(2);
+        expect(tasks[0].started()).toBe(true);
+        expect(tasks[1].started()).toBe(true);
+        expect(tasks[2].started()).toBe(false);
+        expect(tasks[3].started()).toBe(false);
+
+        tasks[0].resolve("ra");
+
         flush().then(function () {
-            // With concurrency 2, only A and B are "running" at first.
-            const statuses = tasks.map(function (t, i) {
-                return null; // statuses live in the internal report; we do not expose running directly
-            });
+            expect(startedCount()).toBe(3);
+            expect(tasks[2].started()).toBe(true);
+            expect(tasks[3].started()).toBe(false);
 
-            // Instead we check via effect: we resolve A, C should start.
-            tasks[0].resolve("ra");
+            tasks[1].resolve("rb");
 
             return flush();
         }).then(function () {
-            tasks[1].resolve("rb"); // D starts
-            return flush();
-        }).then(function () {
+            expect(tasks[3].started()).toBe(true);
+            expect(startedCount()).toBe(4);
+
             tasks[2].resolve("rc");
             tasks[3].resolve("rd");
+
             return reportPromise;
         }).then(function (report) {
             expect(report.status).toBe("completed");

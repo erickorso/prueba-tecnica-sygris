@@ -1,6 +1,6 @@
 # Informe de revisión — gestor de tareas
 
-Los seis puntos quedaron corregidos. `findingsSpec.js` y la suite original pasan. El test original de concurrencia sigue sin mirar cuántas tareas hay en vuelo.
+Los seis puntos quedaron corregidos. `findingsSpec.js` y la suite original pasan. El test `respects concurrency` cuenta cuántas tareas han arrancado.
 
 ## 1. El presupuesto no acota la espera — bloqueante — corregido
 
@@ -44,6 +44,16 @@ Test: `requires an explicit concurrency instead of launching every task`.
 - Un rechazo después del plazo sigue siendo `failed`, no `late`. El error importa más que la tardanza. El valor de un éxito tardío puede quedarse en `value`.
 - El orden del informe es el de `add`.
 
-## Lo que la suite original no ancla
+## Recomendaciones que no apliqué
 
-El test `respects concurrency` no mira cuántas tareas hay en vuelo: `running()` filtra con `return false` y el mapa de estados guarda `null`. Si se quitara el tope, ese test seguiría en verde. No lo cuento como fallo del pool —el `while` sí limita cuando pasas `concurrency`—, pero no sirve como red de seguridad.
+`review/src/taskManager.js` sigue siendo un solo archivo, con `Task` y `TaskManager` en prototipo. Los seis fallos se corrigieron encima de esa forma. Partirlo ahora mezclaría el diff de los bugs con un rediseño.
+
+Si se retomara, sin cambiar el `require` de los tests:
+
+- `class Task` y `class TaskManager`, cada una en su archivo. `review/src/taskManager.js` solo reexporta, como en la parte 1. La clase deja el contrato junto desde el principio: constructor y métodos en un bloque. Ampliarla es una subclase con `extends`. Hoy la extensión pasa por asignar funciones a `Task.prototype` y `TaskManager.prototype`, y el contrato queda repartido entre el constructor y esas asignaciones.
+- `formatReport` fuera del gestor. Es el texto del demo, no la cola.
+- `finish`, `maybeFinish`, `onBudgetExpired`, `launchNext`, `startTask` y `settle` pueden ser métodos de `TaskManager`. El estado (`running`, `nextIndex`, `done`) es de una pasada: no hace falta una clase pool.
+
+## Lo que la suite original no anclaba
+
+`respects concurrency` filtraba con `return false` y guardaba los estados en `null`. Seguiría en verde sin el tope. Ahora `started()` mira si `run()` ya se invocó: con `concurrency: 2` arrancan dos, la tercera entra al resolver la primera y la cuarta al resolver la segunda. Si se quita el `while`, el test falla.
