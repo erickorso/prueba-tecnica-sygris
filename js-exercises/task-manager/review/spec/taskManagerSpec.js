@@ -101,7 +101,7 @@ function flush() {
 describe("TaskManager (starting point)", function () {
 
     it("stores every added task in the queue", function () {
-        const manager = new TaskManager();
+        const manager = new TaskManager({ concurrency: 2 });
         manager.add(new Task("A", 100));
         manager.add(new Task("B", 100));
         manager.add(new Task("C", 100));

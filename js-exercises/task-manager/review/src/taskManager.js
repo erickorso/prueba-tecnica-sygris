@@ -45,7 +45,7 @@ Task.prototype.run = function () {
 
 /**
  * @param {object} [options]
- * @param {number}   [options.concurrency=Infinity]  Maximum tasks running at once.
+ * @param {number}   options.concurrency  Maximum tasks running at once. Integer >= 1. Required.
  * @param {number}   [options.timeBudgetMs=Infinity] Time budget for the whole queue.
  * @param {string}   [options.onError="continue"]    Failure policy: "continue" | "fail-fast".
  * @param {function} [options.setTimeoutFn]          Timer injection (tests without a real clock).
@@ -55,12 +55,9 @@ Task.prototype.run = function () {
 function TaskManager(options) {
     options = options || {};
 
-    let concurrency = options.concurrency;
-    if (concurrency === undefined || concurrency === null) {
-        concurrency = Infinity;
-    }
-    if (typeof concurrency !== "number" || concurrency < 1 || Number.isNaN(concurrency)) {
-        throw new Error("concurrency must be a number >= 1");
+    const concurrency = options.concurrency;
+    if (typeof concurrency !== "number" || !Number.isInteger(concurrency) || concurrency < 1) {
+        throw new Error("concurrency must be an integer >= 1");
     }
 
     let timeBudgetMs = options.timeBudgetMs;

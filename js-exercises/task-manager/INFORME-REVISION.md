@@ -1,6 +1,6 @@
 # Informe de revisión — gestor de tareas
 
-No la aprobaría todavía. Queda abierto el `concurrency` por defecto (punto 6). Los puntos 1 a 5 están corregidos. Solo ese test de `findingsSpec.js` sigue en rojo. La suite original no se ha modificado y pasa.
+Los seis puntos quedaron corregidos. `findingsSpec.js` y la suite original pasan. El test original de concurrencia sigue sin mirar cuántas tareas hay en vuelo.
 
 ## 1. El presupuesto no acota la espera — bloqueante — corregido
 
@@ -32,11 +32,9 @@ Antes de `run()`, el gestor asigna su `setTimeoutFn` a la tarea si ella no trae 
 
 Test: `runs the default Task on the injected clock`.
 
-## 6. `concurrency` por defecto es `Infinity` — menor
+## 6. `concurrency` por defecto es `Infinity` — menor — corregido
 
-Sin opciones, el gestor lanza toda la cola. Es el fallo del código de partida, ahora como valor por defecto documentado.
-
-Decisión: `concurrency` obligatorio, entero `>= 1`. `Infinity` no es un tope. Es la misma regla que en la parte 1.
+`concurrency` es obligatorio y tiene que ser un entero `>= 1`. Sin él, con `Infinity` o con un decimal, el constructor lanza. Es la misma regla que en la parte 1. El test original que hacía `new TaskManager()` solo comprobaba la cola: ahora pasa `{ concurrency: 2 }`.
 
 Test: `requires an explicit concurrency instead of launching every task`.
 
