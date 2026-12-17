@@ -52,11 +52,33 @@ describe("TaskManager", function () {
         expect(task.delay).toBe(100);
     });
 
+    it("rejects a task without run()", function () {
+        const manager = new TaskManager({ concurrency: 1 });
+
+        expect(function () { manager.add(null); }).toThrow();
+        expect(function () { manager.add({}); }).toThrow();
+        expect(function () { manager.add({ run: "no" }); }).toThrow();
+        expect(manager.queue.length).toBe(0);
+    });
+
     it("rejects a concurrency that is not an integer >= 1", function () {
         expect(function () { new TaskManager(); }).toThrow();
         expect(function () { new TaskManager({ concurrency: 0 }); }).toThrow();
         expect(function () { new TaskManager({ concurrency: 1.5 }); }).toThrow();
         expect(function () { new TaskManager({ concurrency: "2" }); }).toThrow();
+    });
+
+    it("uses task-0 when the task has no name", function () {
+        const manager = new TaskManager({ concurrency: 1 });
+        manager.add({
+            run() {
+                return Promise.resolve("x");
+            }
+        });
+
+        return manager.runAll().then((report) => {
+            expect(report.tasks).toEqual([{ name: "task-0", status: "completed" }]);
+        });
     });
 
     it("resolves an empty queue as completed", function () {

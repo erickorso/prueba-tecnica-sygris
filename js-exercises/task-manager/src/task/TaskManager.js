@@ -16,6 +16,10 @@ class TaskManager {
     }
 
     add(task) {
+        if (!task || typeof task.run !== "function") {
+            throw new Error("add(task) requires a task with a run() method");
+        }
+
         this.queue.push(task);
     }
 

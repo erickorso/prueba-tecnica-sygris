@@ -1,5 +1,7 @@
 # Decisiones — gestor de tareas, parte 1
 
+La solución y estas decisiones, juntas: [SOLUCION.md](SOLUCION.md).
+
 ## Concurrencia
 
 `concurrency` es un entero `>= 1` obligatorio. No hay techo propio: el límite lo pone quien construye el gestor. `1.5`, `0` o un string lanzan en el constructor, porque un hueco a medias no es un número de tareas en vuelo.
@@ -12,6 +14,7 @@ Si la cola es más larga que el tope, el resto espera. El hueco se reutiliza cua
 
 - Estado global: `completed` o `completed-with-failures`.
 - Por tarea: `completed` o `failed`. En el fallo, `error` es el mensaje.
+- `add` lanza si la tarea no tiene `run()`. Eso no es un fallo de ejecución: no llega a encolarse.
 - Un `throw` síncrono cuenta como `failed` y la cola sigue.
 - No hay `fail-fast` en esta parte. Esa política está en `review/`.
 
@@ -27,4 +30,4 @@ Cola vacía: `{ status: "completed", tasks: [] }`. Sin `name`, el informe usa `t
 
 ## Pregunta que cambiaría la solución
 
-¿`concurrency` ausente debería significar "sin límite" en lugar de error? Ahora es error, para no repetir el comportamiento de partida, que lanzaba todas a la vez.
+¿`concurrency` ausente debería significar "sin límite"? Si fuera así, no habría tope y se repetiría el código de partida. Se rechazó: sin un entero `>= 1` el constructor lanza.
