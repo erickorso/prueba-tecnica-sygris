@@ -130,4 +130,31 @@ final class AggregatorTest extends TestCase
         $this->assertSame(5, Aggregator::aggregate($plain));
         $this->assertSame([], Aggregator::cycles());
     }
+
+    public function testCountKeepsZeroAndSkipsEmptyValues(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'mode'    => 'count',
+            'value'   => '',
+            'items'   => [
+                (object) ['value' => 1],
+                (object) ['value' => 0],
+                (object) ['value' => null],
+                (object) ['include' => true],
+                (object) [
+                    'mode'  => 'sum',
+                    'value' => 8,
+                    'items' => [(object) ['value' => 7]],
+                ],
+                (object) [
+                    'mode'    => 'sum',
+                    'include' => false,
+                    'value'   => 4,
+                ],
+            ],
+        ];
+
+        $this->assertSame(4, Aggregator::aggregate($root));
+    }
 }
