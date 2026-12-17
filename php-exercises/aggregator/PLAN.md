@@ -1,6 +1,6 @@
 # Plan — agregador (PHP)
 
-En curso. Un ciclo en la rama ya termina. El registro todavía no se guarda. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+En curso. El ciclo ya se registra, también si la rama no participa. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 ## Qué hay que entregar
 
@@ -25,7 +25,7 @@ Cada una cierra con su test y un commit. Los dos tests que ya vienen siguen en v
 2. **Herencia suelta.** Hecha. Un hijo sin `include` bajo un padre con `include: false` no entra. Un hijo con `include: true` bajo ese mismo padre sí entra.
 3. **Decisión del ciclo.** Hecha. `aggregate` sigue devolviendo el valor. `Aggregator::cycles()` devuelve los nodos del último recorrido, también si la rama no participa.
 4. **No colgar.** Hecha. Un nodo que apunta a un ancestro termina. El test no entra en un bucle.
-5. **Registro.** Ese ciclo queda anotado aunque la rama tenga `include: false`.
+5. **Registro.** Hecha. Ese ciclo queda anotado aunque la rama tenga `include: false`.
 6. **`count`.** Cuenta valores presentes. `null` y ausencia no cuentan.
 7. **`max`.** Se queda con el mayor de lo que participa.
 8. **`concat`.** Sin repetir. El orden es el de la primera aparición.

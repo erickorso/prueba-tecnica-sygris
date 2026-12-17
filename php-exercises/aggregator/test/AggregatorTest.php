@@ -103,4 +103,31 @@ final class AggregatorTest extends TestCase
 
         $this->assertSame(3, Aggregator::aggregate($root));
     }
+
+    public function testACycleOnAnExcludedBranchIsRecorded(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'value'   => 1,
+            'items'   => [],
+        ];
+        $excluded = (object) [
+            'include' => false,
+            'value'   => 9,
+            'items'   => [$root],
+        ];
+        $root->items = [$excluded];
+
+        $this->assertSame(1, Aggregator::aggregate($root));
+        $this->assertSame([$root], Aggregator::cycles());
+
+        $plain = (object) [
+            'include' => true,
+            'value'   => 5,
+            'items'   => [],
+        ];
+
+        $this->assertSame(5, Aggregator::aggregate($plain));
+        $this->assertSame([], Aggregator::cycles());
+    }
 }

@@ -9,14 +9,27 @@ use stdClass;
 
 class Aggregator
 {
+    /** @var list<stdClass> */
+    private static array $cycles = [];
+
     public static function aggregate(stdClass $node): int
     {
+        self::$cycles = [];
+
         return self::sum($node, false, new SplObjectStorage());
+    }
+
+    /** @return list<stdClass> */
+    public static function cycles(): array
+    {
+        return self::$cycles;
     }
 
     private static function sum(stdClass $node, bool $inherited, SplObjectStorage $branch): int
     {
         if ($branch->contains($node)) {
+            self::$cycles[] = $node;
+
             return 0;
         }
 
