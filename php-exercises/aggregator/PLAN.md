@@ -1,6 +1,6 @@
 # Plan — agregador (PHP)
 
-En curso. `concat` no repite y conserva la primera aparición. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+Parte 1 cerrada. La revisión de `review/` no está abierta. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 ## Qué hay que entregar
 
@@ -29,6 +29,6 @@ Cada una cierra con su test y un commit. Los dos tests que ya vienen siguen en v
 6. **`count`.** Hecha. Cuenta valores presentes. `null`, ausencia y `''` no cuentan. El `0` sí. El modo es el de la raíz.
 7. **`max`.** Hecha. Se queda con el mayor de lo que participa. Sin valores, el resultado es 0.
 8. **`concat`.** Hecha. Sin repetir. El orden es el de la primera aparición. `1` y `'1'` son el mismo trozo. Sin valores, el resultado es `''`.
-9. **`DECISIONES.md`.** El contrato de errores ya está. Aquí quedan el resto de asunciones, incluido el registro de ciclos.
+9. **`DECISIONES.md`.** Hecha. Errores, ciclos y modos quedan escritos. El modo de un hijo no manda en esta parte.
 
 La parte 2 se abre al cerrar estas nueve: un problema de `review/`, un test, un commit.
