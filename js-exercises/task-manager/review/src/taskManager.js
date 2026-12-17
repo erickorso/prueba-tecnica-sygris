@@ -134,6 +134,7 @@ TaskManager.prototype.runAll = function () {
         let nextIndex = 0;
         let running = 0;
         let settledCount = 0;
+        const taskStartedAt = [];
         let timedOut = false;
         let aborted = false; // fail-fast: do not start anything else.
         let budgetTimer = null;
@@ -200,15 +201,28 @@ TaskManager.prototype.runAll = function () {
         }
 
         function onBudgetExpired() {
+            if (done) {
+                return;
+            }
+
             timedOut = true;
-            // We do not kill in-flight tasks (you cannot cancel an arbitrary
-            // Promise); we stop starting new ones and any still alive will be
-            // marked "late" when they resolve.
+            const now = self._now();
+
+            // A promise cannot be cancelled. The report still closes: waiting
+            // for a hung task would make the budget meaningless.
+            for (let i = 0; i < results.length; i++) {
+                if (results[i].status === "running") {
+                    results[i].status = "late";
+                    results[i].durationMs = now - taskStartedAt[i];
+                }
+            }
+
+            running = 0;
             maybeFinish();
         }
 
         function launchNext() {
-            while (running < self.concurrency && nextIndex < tasks.length && !aborted) {
+            while (running < self.concurrency && nextIndex < tasks.length && !aborted && !timedOut) {
                 if (self._now() >= deadline) {
                     // Budget exhausted: do not start any more.
                     if (!timedOut) {
@@ -230,6 +244,7 @@ TaskManager.prototype.runAll = function () {
             const taskStart = self._now();
 
             record.status = "running";
+            taskStartedAt[index] = taskStart;
             running += 1;
 
             task.run().then(
@@ -243,6 +258,10 @@ TaskManager.prototype.runAll = function () {
         }
 
         function settle(index, taskStart, outcome, value, err) {
+            if (done) {
+                return;
+            }
+
             const record = results[index];
             record.durationMs = self._now() - taskStart;
 
