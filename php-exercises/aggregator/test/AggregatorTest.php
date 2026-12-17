@@ -42,4 +42,30 @@ final class AggregatorTest extends TestCase
 
         $this->assertSame($first, $second);
     }
+
+    public function testTheReadmeTreeSumsTo29(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'mode'    => 'sum',
+            'items'   => [
+                (object) ['value' => 1],
+                (object) ['value' => 2],
+                (object) ['include' => false, 'items' => [
+                    (object) ['value' => 3],
+                    (object) ['value' => 4],
+                ]],
+                (object) ['items' => [
+                    (object) ['value' => 5],
+                    (object) ['include' => true, 'items' => [
+                        (object) ['value' => 6],
+                        (object) ['value' => 7],
+                    ]],
+                ]],
+                (object) ['value' => 8],
+            ],
+        ];
+
+        $this->assertSame(29, Aggregator::aggregate($root));
+    }
 }

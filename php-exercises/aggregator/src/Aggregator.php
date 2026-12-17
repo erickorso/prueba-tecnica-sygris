@@ -1,30 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App;
 
 use stdClass;
 
-/*
- * Legacy aggregation helper. It only knows how to "sum" and is known to return
- * wrong results. See the README for what the business needs from it.
- */
-
 class Aggregator
 {
-    public static function aggregate(stdClass $node, bool $inherited = false): int
+    public static function aggregate(stdClass $node): int
+    {
+        return self::sum($node, false);
+    }
+
+    private static function sum(stdClass $node, bool $inherited): int
     {
         $total = 0;
-        $active = isset($node->include) && $node->include === true || $inherited;
-
+        $active = self::participates($node, $inherited);
         $items = $node->items ?? [];
 
         foreach ($items as $child) {
             if ($child instanceof stdClass) {
-                $total += self::aggregate($child, $active);
-            } else {
-                if ($active) {
-                    $total += $child;
-                }
+                $total += self::sum($child, $active);
+            } elseif ($active) {
+                $total += $child;
             }
         }
 
@@ -33,5 +32,14 @@ class Aggregator
         }
 
         return $total;
+    }
+
+    private static function participates(stdClass $node, bool $inherited): bool
+    {
+        if (property_exists($node, 'include')) {
+            return $node->include === true;
+        }
+
+        return $inherited;
     }
 }

@@ -1,6 +1,6 @@
 # Plan — agregador (PHP)
 
-Pendiente de desglose. Se abre al cerrar el JS. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
+En curso. La tarea 1 suma 29. Criterios comunes: [DECISIONES.md](../../DECISIONES.md).
 
 ## Qué hay que entregar
 
@@ -16,4 +16,19 @@ Consolidar un árbol en un solo valor (`Aggregator::aggregate`) y después revis
 - `declare(strict_types=1)`, como ya hace la entrega a revisar y los tests.
 - Una clase por responsabilidad. El recorrido del árbol, la herencia de `include`/`mode` y la reducción final no van en el mismo método si eso impide testearlos.
 - No se comparte código con `review/`.
-- El desglose en pasos (contrato, ciclo, cuatro modos, tests, revisión) se escribe aquí antes de tocar `src/`.
+
+## Tareas
+
+Cada una cierra con su test y un commit. Los dos tests que ya vienen siguen en verde. El modo por subárbol no entra aquí: es la parte 2.
+
+1. **El 29.** Hecha. `include` explícito manda. Si falta, se hereda. El caso del enunciado da 29.
+2. **Herencia suelta.** Un hijo sin `include` bajo un padre con `include: false` no entra. Un hijo con `include: true` bajo ese mismo padre sí entra.
+3. **Decisión del ciclo.** `aggregate` devuelve `int`. Hay que acordar dónde queda el registro antes de codificarlo.
+4. **No colgar.** Un nodo que apunta a un ancestro termina. El test no entra en un bucle.
+5. **Registro.** Ese ciclo queda anotado aunque la rama tenga `include: false`.
+6. **`count`.** Cuenta valores presentes. `null` y ausencia no cuentan.
+7. **`max`.** Se queda con el mayor de lo que participa.
+8. **`concat`.** Sin repetir. El orden es el de la primera aparición.
+9. **`DECISIONES.md`.** El contrato de errores ya está. Aquí quedan el resto de asunciones, incluido el registro de ciclos.
+
+La parte 2 se abre al cerrar estas nueve: un problema de `review/`, un test, un commit.
