@@ -34,9 +34,10 @@ Task.prototype.run = function () {
 
     const name = this.name;
     const delay = this.delay;
+    const timer = typeof this._setTimeout === "function" ? this._setTimeout : setTimeout;
 
     return new Promise(function (resolve) {
-        setTimeout(function () {
+        timer(function () {
             resolve(name);
         }, delay);
     });
@@ -161,10 +162,10 @@ TaskManager.prototype.runAll = function () {
             let status;
             if (counts.failed > 0 && self.onError === "fail-fast") {
                 status = "failed";
-            } else if (timedOut || counts.late > 0 || counts.skipped > 0) {
-                status = "timed-out";
             } else if (counts.failed > 0) {
                 status = "completed-with-failures";
+            } else if (timedOut || counts.late > 0 || counts.skipped > 0) {
+                status = "timed-out";
             } else {
                 status = "completed";
             }
@@ -247,6 +248,10 @@ TaskManager.prototype.runAll = function () {
             taskStartedAt[index] = taskStart;
             running += 1;
 
+            if (typeof task._setTimeout !== "function") {
+                task._setTimeout = self._setTimeout;
+            }
+
             let result;
 
             try {
@@ -325,12 +330,9 @@ TaskManager.prototype.runAll = function () {
 /**
  * Builds a human-readable summary of the report for the manual demo.
  */
-async function formatReport(report) {
-    // Yield a microtask so we do not block the console on large reports.
-    await Promise.resolve();
-
+function formatReport(report) {
     const header = "Overall status: " + report.status + " (" + report.durationMs + "ms)";
-    const rows = report.tasks.map((t) => {
+    const rows = report.tasks.map(function (t) {
         return "  - " + t.name + ": " + t.status + " (" + t.durationMs + "ms)";
     });
 
@@ -347,9 +349,7 @@ if (require.main === module) {
     manager.add(new Task("C", 500));
     manager.add(new Task("D", 500));
 
-    manager.runAll().then((report) => {
-        formatReport(report).then((text) => {
-            console.log(text);
-        });
+    manager.runAll().then(function (report) {
+        console.log(formatReport(report));
     });
 }

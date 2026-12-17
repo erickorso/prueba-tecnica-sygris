@@ -1,6 +1,6 @@
 # Informe de revisión — gestor de tareas
 
-No la aprobaría todavía. El presupuesto ya cierra el informe (punto 1) y un `run()` que lanza o no devuelve una promesa ya no tumba la cola (punto 2). Siguen abiertos el fallo que desaparece si hay timeout, el `async/await`, el reloj de `Task` y el `concurrency` por defecto. Esos tests de `review/spec/findingsSpec.js` siguen en rojo. La suite original no se ha modificado y pasa.
+No la aprobaría todavía. Queda abierto el `concurrency` por defecto (punto 6). Los puntos 1 a 5 están corregidos. Solo ese test de `findingsSpec.js` sigue en rojo. La suite original no se ha modificado y pasa.
 
 ## 1. El presupuesto no acota la espera — bloqueante — corregido
 
@@ -14,32 +14,21 @@ Test: `resolves the report when the budget expires even if a task is still runni
 
 Tests: `records a synchronous throw as a failed task and still resolves the report`, `does not drop the report when run() returns a plain value`.
 
-## 3. Un fallo desaparece del estado global si también hay timeout — importante
+## 3. Un fallo desaparece del estado global si también hay timeout — importante — corregido
 
-Con `onError: "continue"`, si hay un `failed` y el plazo venció, la prioridad es:
-
-1. `failed` solo si la política es `fail-fast`.
-2. Si no, cualquier `timedOut`, `late` o `skipped` gana y el estado queda `timed-out`.
-
-`counts.failed` sigue en 1, pero quien alerte por `status` no ve el fallo. En el caso reproducido, una tarea queda `failed` y la otra `late`, y el estado global es `timed-out`.
-
-Decisión: `timedOut` se queda en su campo. Si hay fallos con `continue`, el estado no puede ser solo `timed-out`. Mantendría `completed-with-failures` y `timedOut: true`. Con `fail-fast`, `failed` está bien.
+Con `continue`, un `failed` ya asentado gana al timeout: el estado queda `completed-with-failures` y `timedOut` sigue en `true`. Con `fail-fast`, el estado sigue siendo `failed`. Un rechazo que llega después de cerrar el informe no cuenta: el punto 1 ya lo dejó fuera.
 
 Test: `keeps a task failure visible in the global status when the budget also expires`.
 
-## 4. `formatReport` usa `async/await` — importante
+## 4. `formatReport` usa `async/await` — importante — corregido
 
-El enunciado lo prohíbe en todo el código del ejercicio, también en el que se revisa. `formatReport` no está en el camino de `runAll`; solo lo usa el demo. Aun así viaja en el archivo que se subiría.
-
-Decisión: formatear en síncrono. El `await Promise.resolve()` no aporta en un informe que ya está en memoria.
+El formateo del demo es síncrono. El archivo ya no tiene `async` ni `await`.
 
 Test: `does not use async/await anywhere in the delivery`.
 
-## 5. El reloj inyectado no gobierna `Task.run` — importante
+## 5. El reloj inyectado no gobierna `Task.run` — importante — corregido
 
-`setTimeoutFn` / `nowFn` solo los usa el presupuesto. `Task.run` llama al `setTimeout` global. Una `Task` con `delay` no se puede probar sin reloj real, y un reloj falso no adelanta su espera. El presupuesto y la tarea pueden vivir en dos tiempos distintos.
-
-Decisión: la tarea y el presupuesto comparten el mismo temporizador. Si no, el seam de tests no cubre el camino por defecto.
+Antes de `run()`, el gestor asigna su `setTimeoutFn` a la tarea si ella no trae uno. El `delay` de `Task` y el presupuesto usan el mismo temporizador. Un `task.run()` directo, fuera del gestor, sigue usando el `setTimeout` global.
 
 Test: `runs the default Task on the injected clock`.
 

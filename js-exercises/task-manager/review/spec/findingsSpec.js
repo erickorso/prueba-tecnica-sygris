@@ -166,13 +166,19 @@ describe("review findings", function () {
         const pending = env.manager.runAll();
 
         return flush().then(function () {
-            env.clock.advance(150);
+            bad.reject(new Error("boom"));
             return flush();
         }).then(function () {
-            bad.reject(new Error("boom"));
-            slow.resolve("late");
+            env.clock.advance(150);
             return pending;
         }).then(function (report) {
+            const byName = {};
+            report.tasks.forEach(function (task) {
+                byName[task.name] = task;
+            });
+
+            expect(byName.bad.status).toBe("failed");
+            expect(byName.slow.status).toBe("late");
             expect(report.counts.failed).toBe(1);
             expect(report.status).toBe("completed-with-failures");
             expect(report.timedOut).toBe(true);
