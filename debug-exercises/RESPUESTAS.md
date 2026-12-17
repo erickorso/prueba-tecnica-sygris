@@ -1,6 +1,6 @@
 # Debug
 
-Sin implementar. Periodo, árbol-o-tags y la fórmula del indicador quedan fuera: el enunciado los descarta.
+Periodo, árbol-o-tags y la fórmula del indicador quedan fuera: el enunciado los descarta. El arreglo está en `clases/AggregationUpBoth.py`.
 
 ## Hecho leído
 
@@ -27,9 +27,51 @@ El total del padre coincide con un solo árbol. Si el prioritario viene vacío y
 
 Un padre con valor en los hijos de perímetro del periodo actual y valor en un periodo hijo. Si `UpBoth` devuelve la suma de los dos, el corte no es este. Si devuelve solo el prioritario, lo es.
 
-## Corregido
+## El trozo que se cambia
 
-El enunciado no pedía código. Quedó corregido en `AggregationUpBoth`.
+El corte está en las dos prioridades. Este es el de perímetros. El de periodos es el mismo, con los ejes al revés. Last/avg no se toca: sumar un último periodo no es este fallo.
 
-- Modo `default`: las dos prioridades juntan el eje de periodos, el de perímetros y el cruce. Last/avg no entra en esa suma.
-- `__sum_perimeter_aggregations_for_each_child_period` y `__aggregate_periods_for_each_perimeter` combinan con `__combine_partials`. Los números se suman. Los textos se concatenan.
+Antes, el primer eje con dato salía y el otro no se calculaba:
+
+```python
+value_up_by_perimeters_tree = perimeters_strategy.aggregate(
+    period_id=period_id,
+    perimeter_id=perimeter_id,
+    year=year,
+    indicator_id=indicator_id,
+)
+
+if pd.notna(value_up_by_perimeters_tree):
+    return value_up_by_perimeters_tree
+```
+
+Ahora los dos ejes y el cruce entran en la misma lista, y `__combine_partials` los junta:
+
+```python
+partials = []
+if pd.notna(value_up_by_perimeters_tree):
+    partials.append(value_up_by_perimeters_tree)
+
+value_up_by_periods_tree = periods_strategy.aggregate(
+    period_id=period_id,
+    perimeter_id=perimeter_id,
+    year=year,
+    indicator_id=indicator_id,
+)
+if pd.notna(value_up_by_periods_tree):
+    partials.append(value_up_by_periods_tree)
+
+value = self.__sum_perimeter_aggregations_for_each_child_period(
+    perimeters_strategy=perimeters_strategy,
+    period_id=period_id,
+    perimeter_id=perimeter_id,
+    year=year,
+    indicator_id=indicator_id,
+)
+if pd.notna(value):
+    partials.append(value)
+
+return self.__combine_partials(partials)
+```
+
+En los dos reductores del cruce, `return sum(results) if results else None` pasa a `return self.__combine_partials(results)`. Los números se suman. Los textos se concatenan. `sum()` de Python lanzaba al recibir texto.

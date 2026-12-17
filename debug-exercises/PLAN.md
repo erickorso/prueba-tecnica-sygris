@@ -1,6 +1,6 @@
 # Plan — debug
 
-En curso. La causa está en [RESPUESTAS.md](RESPUESTAS.md). Criterios comunes: [DECISIONES.md](../DECISIONES.md).
+Cerrado. La causa y el trozo están en [RESPUESTAS.md](RESPUESTAS.md). Criterios comunes: [DECISIONES.md](../DECISIONES.md).
 
 ## Qué hay que entregar
 
