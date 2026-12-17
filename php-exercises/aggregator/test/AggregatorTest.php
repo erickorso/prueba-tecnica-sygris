@@ -87,4 +87,20 @@ final class AggregatorTest extends TestCase
 
         $this->assertSame(4, Aggregator::aggregate($root));
     }
+
+    public function testANodePointingAtAnAncestorFinishes(): void
+    {
+        $root = (object) [
+            'include' => true,
+            'value'   => 1,
+            'items'   => [],
+        ];
+        $child = (object) [
+            'value' => 2,
+            'items' => [$root],
+        ];
+        $root->items = [$child];
+
+        $this->assertSame(3, Aggregator::aggregate($root));
+    }
 }
