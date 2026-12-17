@@ -1,6 +1,6 @@
 # Informe de revisión — gestor de tareas
 
-No la aprobaría todavía. El presupuesto ya cierra el informe (punto 1). Siguen abiertos el `run()` que no devuelve una promesa, el fallo que desaparece si hay timeout, el `async/await`, el reloj de `Task` y el `concurrency` por defecto. Esos tests de `review/spec/findingsSpec.js` siguen en rojo. La suite original no se ha modificado y pasa.
+No la aprobaría todavía. El presupuesto ya cierra el informe (punto 1) y un `run()` que lanza o no devuelve una promesa ya no tumba la cola (punto 2). Siguen abiertos el fallo que desaparece si hay timeout, el `async/await`, el reloj de `Task` y el `concurrency` por defecto. Esos tests de `review/spec/findingsSpec.js` siguen en rojo. La suite original no se ha modificado y pasa.
 
 ## 1. El presupuesto no acota la espera — bloqueante — corregido
 
@@ -8,16 +8,9 @@ Al vencer el plazo el informe se resuelve. Lo que sigue en vuelo queda `late` y 
 
 Test: `resolves the report when the budget expires even if a task is still running`.
 
-## 2. `run()` que no devuelve una promesa tumba la cola — bloqueante
+## 2. `run()` que no devuelve una promesa tumba la cola — bloqueante — corregido
 
-`startTask` hace `task.run().then(...)` sin capturar un `throw` ni normalizar el retorno.
-
-- Un `throw` síncrono rechaza la promesa de `runAll`. El informe no existe y la tarea siguiente no arranca. `running` queda incrementado.
-- Un retorno que no es promesa (`"ok"`) lanza `then is not a function` y también rechaza `runAll`.
-
-`add` solo comprueba que `run` sea función. El contrato del informe (`failed` / `completed`) no se cumple.
-
-Decisión: el mismo criterio que en la parte 1. `try/catch` alrededor de `run()`, y `Promise.resolve` sobre el retorno. Un throw es `failed`. Un valor plano es `completed`. La cola sigue.
+`startTask` captura el `throw` y pasa el retorno por `Promise.resolve`. Un throw queda `failed` y la cola sigue. Un valor plano queda `completed`, con ese valor en el informe.
 
 Tests: `records a synchronous throw as a failed task and still resolves the report`, `does not drop the report when run() returns a plain value`.
 

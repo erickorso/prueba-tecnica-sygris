@@ -247,7 +247,18 @@ TaskManager.prototype.runAll = function () {
             taskStartedAt[index] = taskStart;
             running += 1;
 
-            task.run().then(
+            let result;
+
+            try {
+                result = task.run();
+            } catch (err) {
+                Promise.resolve().then(function () {
+                    settle(index, taskStart, "error", undefined, err);
+                });
+                return;
+            }
+
+            Promise.resolve(result).then(
                 function (value) {
                     settle(index, taskStart, "ok", value, null);
                 },
